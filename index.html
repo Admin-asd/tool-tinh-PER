@@ -1,0 +1,469 @@
+<!doctype html>
+<!-- Vị trí file: wp-content/gb-tools/calculators/cong-cu-tinh-per.html -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Công cụ tính PER (Chỉ số hiệu suất cầu thủ bóng rổ) &amp; Thống kê 36 phút</title>
+<meta name="description" content="Tính chỉ số hiệu suất cầu thủ bóng rổ (PER ước tính), xếp hạng cấp bậc, biểu đồ radar 5 trục, so sánh chuẩn NBA (MVP, All-Star, Trung bình, Thay thế) và thống kê mỗi 36 phút.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+<style type="text/tailwindcss">
+  @theme {
+    --font-sans: Roboto, ui-sans-serif, system-ui, sans-serif;
+    --color-primary: #fdca1e; --color-primary-hover: #e8b008; --color-primary-soft: #fffbeb;
+    --color-primary-ink: #9c6406; --color-ink: #0f172a; --color-neutral: #e2e8f0;
+  }
+</style>
+</head>
+<body class="bg-white font-sans text-ink antialiased">
+<main class="mx-auto max-w-5xl p-4 sm:p-6 space-y-6">
+
+  <!-- 1. VÍ DỤ HỒ SƠ & FORM NHẬP BẢNG ĐIỂM -->
+  <div class="bg-white border border-neutral rounded-2xl p-6 shadow-xs space-y-6">
+
+    <div class="rounded-2xl border border-dashed border-amber-300 bg-primary-soft/60 p-4 sm:p-5 space-y-3">
+      <div class="text-xs sm:text-sm font-bold text-primary-ink">Hãy thử các ví dụ về hồ sơ người chơi:</div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button type="button" onclick="applyPlayerPreset('superstar_guard')" class="rounded-xl border border-amber-300 bg-white hover:bg-primary-soft px-3.5 py-2 text-xs font-bold text-primary-ink cursor-pointer shadow-2xs transition-colors">
+          Vệ binh Siêu sao
+        </button>
+        <button type="button" onclick="applyPlayerPreset('elite_big')" class="rounded-xl border border-amber-300 bg-white hover:bg-primary-soft px-3.5 py-2 text-xs font-bold text-primary-ink cursor-pointer shadow-2xs transition-colors">
+          Người đàn ông to lớn ưu tú
+        </button>
+        <button type="button" onclick="applyPlayerPreset('role_player')" class="rounded-xl border border-amber-300 bg-white hover:bg-primary-soft px-3.5 py-2 text-xs font-bold text-primary-ink cursor-pointer shadow-2xs transition-colors">
+          Người đóng vai
+        </button>
+        <button type="button" onclick="applyPlayerPreset('defensive_center')" class="rounded-xl border border-amber-300 bg-white hover:bg-primary-soft px-3.5 py-2 text-xs font-bold text-primary-ink cursor-pointer shadow-2xs transition-colors">
+          Trung tâm phòng thủ
+        </button>
+      </div>
+    </div>
+
+    <!-- THỐNG KÊ ĐIỂM SỐ -->
+    <div class="space-y-4">
+      <div class="flex items-center gap-2 text-base sm:text-lg font-bold text-ink">
+        <span class="text-primary-ink">&#9889;</span>
+        <span>Thống kê điểm số</span>
+      </div>
+      <div class="w-full h-0.5 bg-primary/70"></div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="space-y-1.5">
+          <label for="ptsInput" class="block text-xs sm:text-sm font-bold text-ink">Điểm (PTS)</label>
+          <input type="number" id="ptsInput" value="20" min="0" step="1" class="w-full rounded-xl border border-neutral focus:border-primary bg-white px-3.5 py-2.5 text-sm sm:text-base font-mono font-bold text-ink outline-none">
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="fgmInput" class="block text-xs sm:text-sm font-bold text-ink">Bàn thắng ghi được (FGM)</label>
+          <input type="number" id="fgmInput" value="9" min="0" step="1" class="w-full rounded-xl border border-neutral focus:border-primary bg-white px-3.5 py-2.5 text-sm sm:text-base font-mono font-bold text-ink outline-none">
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="fgaInput" class="block text-xs sm:text-sm font-bold text-ink">Số lần ném rổ thực hiện (FGA)</label>
+          <input type="number" id="fgaInput" value="14" min="0" step="1" class="w-full rounded-xl border border-neutral focus:border-primary bg-white px-3.5 py-2.5 text-sm sm:text-base font-mono font-bold text-ink outline-none">
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="ftmInput" class="block text-xs sm:text-sm font-bold text-ink">Số lần ném phạt thành công (FTM)</label>
+          <input type="number" id="ftmInput" value="4" min="0" step="1" class="w-full rounded-xl border border-neutral focus:border-primary bg-white px-3.5 py-2.5 text-sm sm:text-base font-mono font-bold text-ink outline-none">
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="ftaInput" class="block text-xs sm:text-sm font-bold text-ink">Số lần ném phạt (FTA)</label>
+          <input type="number" id="ftaInput" value="5" min="0" step="1" class="w-full rounded-xl border border-neutral focus:border-primary bg-white px-3.5 py-2.5 text-sm sm:text-base font-mono font-bold text-ink outline-none">
+        </div>
+      </div>
+    </div>
+
+    <!-- THỐNG KÊ ĐẾM -->
+    <div class="space-y-4">
+      <div class="flex items-center gap-2 text-base sm:text-lg font-bold text-ink">
+        <span class="text-primary-ink">&#128202;</span>
+        <span>Thống kê đếm</span>
+      </div>
+      <div class="w-full h-0.5 bg-primary/70"></div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="space-y-1.5">
+          <label for="trbInput" class="block text-xs sm:text-sm font-bold text-ink">Tổng số lần bật bóng (TRB)</label>
+          <input type="number" id="trbInput" value="12" min="0" step="1" class="w-full rounded-xl border border-neutral focus:border-primary bg-white px-3.5 py-2.5 text-sm sm:text-base font-mono font-bold text-ink outline-none">
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="astInput" class="block text-xs sm:text-sm font-bold text-ink">Kiến tạo (AST)</label>
+          <input type="number" id="astInput" value="3" min="0" step="1" class="w-full rounded-xl border border-neutral focus:border-primary bg-white px-3.5 py-2.5 text-sm sm:text-base font-mono font-bold text-ink outline-none">
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="stlInput" class="block text-xs sm:text-sm font-bold text-ink">Cướp bóng (STL)</label>
+          <input type="number" id="stlInput" value="1" min="0" step="1" class="w-full rounded-xl border border-neutral focus:border-primary bg-white px-3.5 py-2.5 text-sm sm:text-base font-mono font-bold text-ink outline-none">
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="blkInput" class="block text-xs sm:text-sm font-bold text-ink">Chặn bóng (BLK)</label>
+          <input type="number" id="blkInput" value="2" min="0" step="1" class="w-full rounded-xl border border-neutral focus:border-primary bg-white px-3.5 py-2.5 text-sm sm:text-base font-mono font-bold text-ink outline-none">
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="tovInput" class="block text-xs sm:text-sm font-bold text-ink">Mất bóng (TOV)</label>
+          <input type="number" id="tovInput" value="2" min="0" step="1" class="w-full rounded-xl border border-neutral focus:border-primary bg-white px-3.5 py-2.5 text-sm sm:text-base font-mono font-bold text-ink outline-none">
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="minInput" class="block text-xs sm:text-sm font-bold text-ink">Số phút đã chơi (MIN)</label>
+          <input type="number" id="minInput" value="32" min="1" step="0.5" class="w-full rounded-xl border border-neutral focus:border-primary bg-white px-3.5 py-2.5 text-sm sm:text-base font-mono font-bold text-ink outline-none">
+        </div>
+      </div>
+    </div>
+
+    <div class="flex justify-center pt-1">
+      <button type="button" onclick="calculatePer()" class="w-full sm:w-auto min-w-52 min-h-12 rounded-xl bg-primary hover:bg-primary-hover px-8 font-bold text-sm sm:text-base text-ink shadow-xs cursor-pointer transition-colors">
+        Tính PER
+      </button>
+    </div>
+
+  </div>
+
+  <!-- 2. THẺ KẾT QUẢ PER NỔI BẬT -->
+  <div class="rounded-2xl bg-slate-950 text-white p-8 sm:p-10 shadow-md text-center space-y-4">
+    <div class="text-xs sm:text-sm font-bold uppercase tracking-[0.18em] text-slate-400">
+      ĐÁNH GIÁ HIỆU QUẢ CỦA NGƯỜI CHƠI
+    </div>
+
+    <div id="perScoreDisplay" class="font-mono text-5xl sm:text-7xl font-bold tracking-tight text-white">
+      18.02
+    </div>
+
+    <div>
+      <span id="perTierBadge" class="inline-block rounded-full bg-primary text-ink px-6 py-2 text-xs sm:text-sm font-bold uppercase tracking-wider shadow-2xs">
+        TRUNG BÌNH
+      </span>
+    </div>
+
+    <p id="perTierDesc" class="text-xs sm:text-sm text-slate-300">
+      Hiệu suất trung bình của giải đấu
+    </p>
+  </div>
+
+  <!-- 3. 6 THẺ CHỈ SỐ HIỆU QUẢ BỔ SUNG -->
+  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+    <div class="rounded-2xl border border-neutral bg-white p-4 shadow-2xs text-center space-y-2">
+      <div class="w-9 h-9 mx-auto rounded-xl bg-primary-soft border border-amber-200 flex items-center justify-center text-lg">&#127942;</div>
+      <div id="tsPercentVal" class="font-mono text-xl sm:text-2xl font-bold text-ink">61,7%</div>
+      <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">HIỆU SUẤT THỰC (TS%)</div>
+    </div>
+
+    <div class="rounded-2xl border border-neutral bg-white p-4 shadow-2xs text-center space-y-2">
+      <div class="w-9 h-9 mx-auto rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-center text-lg">&#127941;</div>
+      <div id="fgPercentVal" class="font-mono text-xl sm:text-2xl font-bold text-ink">64,3%</div>
+      <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">BÀN THẮNG %</div>
+    </div>
+
+    <div class="rounded-2xl border border-neutral bg-white p-4 shadow-2xs text-center space-y-2">
+      <div class="w-9 h-9 mx-auto rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-lg">&#127936;</div>
+      <div id="ftPercentVal" class="font-mono text-xl sm:text-2xl font-bold text-ink">80,0%</div>
+      <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">NÉM PHẠT %</div>
+    </div>
+
+    <div class="rounded-2xl border border-neutral bg-white p-4 shadow-2xs text-center space-y-2">
+      <div class="w-9 h-9 mx-auto rounded-xl bg-purple-50 border border-purple-200 flex items-center justify-center text-lg">&#11015;</div>
+      <div id="astTovVal" class="font-mono text-xl sm:text-2xl font-bold text-ink">1.50</div>
+      <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">TỶ LỆ AST/TOV</div>
+    </div>
+
+    <div class="rounded-2xl border border-neutral bg-white p-4 shadow-2xs text-center space-y-2">
+      <div class="w-9 h-9 mx-auto rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center text-lg">&#128200;</div>
+      <div id="rawEffVal" class="font-mono text-xl sm:text-2xl font-bold text-ink">32</div>
+      <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">HIỆU QUẢ</div>
+    </div>
+
+    <div class="rounded-2xl border border-neutral bg-white p-4 shadow-2xs text-center space-y-2">
+      <div class="w-9 h-9 mx-auto rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-lg">&#9201;</div>
+      <div id="minutesVal" class="font-mono text-xl sm:text-2xl font-bold text-ink">32.0</div>
+      <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">PHÚT</div>
+    </div>
+  </div>
+
+  <!-- 4. PHÂN TÍCH HIỆU SUẤT (BIỂU ĐỒ RADAR + SO SÁNH CHUẨN PER) -->
+  <div class="bg-white border border-neutral rounded-2xl p-6 shadow-xs space-y-5">
+    <div class="space-y-1.5">
+      <h2 class="text-lg sm:text-xl font-bold text-ink">Phân tích hiệu suất</h2>
+      <div class="w-36 h-0.5 bg-primary"></div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <!-- BIỂU ĐỒ RADAR 5 TRỤC -->
+      <div class="rounded-2xl border border-neutral bg-white p-5 space-y-3">
+        <div class="font-bold text-center text-sm sm:text-base text-ink">Hồ sơ người chơi</div>
+        <div id="radarChartContainer" class="w-full flex justify-center">
+          <!-- Render SVG Radar JS -->
+        </div>
+      </div>
+
+      <!-- BIỂU ĐỒ SO SÁNH CHUẨN PER -->
+      <div class="rounded-2xl border border-neutral bg-white p-5 flex flex-col justify-between space-y-4">
+        <div class="font-bold text-center text-sm sm:text-base text-ink">So sánh chuẩn PER</div>
+        <div id="benchmarkBarsContainer" class="space-y-3 my-auto">
+          <!-- Render JS -->
+        </div>
+        <div class="pt-2 border-t border-neutral text-[11px] font-mono text-slate-500 flex justify-between">
+          <span>0</span>
+          <span>10</span>
+          <span>20</span>
+          <span>30</span>
+          <span>35</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHÚ THÍCH MỐC CHUẨN -->
+    <div class="rounded-2xl border border-neutral bg-slate-50/70 px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-700">
+      <div class="flex items-center gap-2">
+        <span class="w-3 h-3 rounded-sm bg-purple-600 inline-block"></span>
+        <span>Cấp độ MVP (27.5+)</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="w-3 h-3 rounded-sm bg-emerald-600 inline-block"></span>
+        <span>Siêu sao (25+)</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="w-3 h-3 rounded-sm bg-sky-600 inline-block"></span>
+        <span>Ngôi sao (20+)</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="w-3 h-3 rounded-sm bg-primary inline-block"></span>
+        <span>Trung bình (15)</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="w-3 h-3 rounded-sm bg-rose-500 inline-block"></span>
+        <span>Thay thế (11)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. THỐNG KÊ MỖI 36 PHÚT -->
+  <div class="bg-white border border-neutral rounded-2xl p-6 shadow-xs space-y-5">
+    <div class="space-y-1.5">
+      <h2 class="text-lg sm:text-xl font-bold text-ink">Thống kê mỗi 36 phút</h2>
+      <div class="w-36 h-0.5 bg-primary"></div>
+    </div>
+
+    <div id="per36Grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+      <!-- Render JS -->
+    </div>
+  </div>
+
+</main>
+
+<script>
+  const PLAYER_PRESETS = {
+    superstar_guard:  { pts: 29, fgm: 10, fga: 20, ftm: 5, fta: 6, trb: 6,  ast: 8, stl: 2, blk: 1, tov: 3, min: 35 },
+    elite_big:        { pts: 26, fgm: 11, fga: 17, ftm: 4, fta: 6, trb: 12, ast: 6, stl: 1, blk: 2, tov: 2, min: 34 },
+    role_player:      { pts: 11, fgm: 4,  fga: 9,  ftm: 2, fta: 2, trb: 5,  ast: 2, stl: 1, blk: 0, tov: 1, min: 22 },
+    defensive_center: { pts: 9,  fgm: 4,  fga: 7,  ftm: 1, fta: 2, trb: 11, ast: 2, stl: 2, blk: 3, tov: 2, min: 28 }
+  };
+
+  function readNonNegNum(id, fallback = 0) {
+    const v = parseFloat(document.getElementById(id).value);
+    return Number.isFinite(v) && v >= 0 ? v : fallback;
+  }
+
+  function applyPlayerPreset(key) {
+    const p = PLAYER_PRESETS[key];
+    if (!p) return;
+    document.getElementById('ptsInput').value = p.pts;
+    document.getElementById('fgmInput').value = p.fgm;
+    document.getElementById('fgaInput').value = p.fga;
+    document.getElementById('ftmInput').value = p.ftm;
+    document.getElementById('ftaInput').value = p.fta;
+    document.getElementById('trbInput').value = p.trb;
+    document.getElementById('astInput').value = p.ast;
+    document.getElementById('stlInput').value = p.stl;
+    document.getElementById('blkInput').value = p.blk;
+    document.getElementById('tovInput').value = p.tov;
+    document.getElementById('minInput').value = p.min;
+    calculatePer();
+  }
+
+  function classifyPerTier(per) {
+    if (per >= 30.0) return { label: 'ĐẲNG CẤP MVP', desc: 'Màn trình diễn xuất sắc nhất mọi thời đại', badgeCls: 'bg-purple-600 text-white' };
+    if (per >= 25.0) return { label: 'SIÊU SAO', desc: 'Sản xuất vượt trội, đẳng cấp hàng đầu', badgeCls: 'bg-emerald-600 text-white' };
+    if (per >= 20.0) return { label: 'NGÔI SAO', desc: 'Tuyển thủ xuất phát cấp cao, chuẩn All-Star', badgeCls: 'bg-sky-600 text-white' };
+    if (per >= 15.0) return { label: 'TRUNG BÌNH', desc: 'Hiệu suất trung bình của giải đấu', badgeCls: 'bg-primary text-ink' };
+    if (per >= 11.0) return { label: 'DƯỚI MỨC TRUNG BÌNH', desc: 'Người chơi luân phiên / theo vai trò', badgeCls: 'bg-amber-200 text-primary-ink' };
+    if (per >= 7.0)  return { label: 'VIỀN', desc: 'Cầu thủ dự bị, đóng góp ít phút', badgeCls: 'bg-slate-600 text-white' };
+    return { label: 'KÉM', desc: 'Hiệu suất dưới mức thay thế', badgeCls: 'bg-rose-600 text-white' };
+  }
+
+  function formatViPercent(num) {
+    return `${(Math.round(num * 10) / 10).toFixed(1).replace('.', ',')}%`;
+  }
+
+  function calculatePer() {
+    const pts = readNonNegNum('ptsInput', 20);
+    const fgm = readNonNegNum('fgmInput', 9);
+    const fga = readNonNegNum('fgaInput', 14);
+    const ftm = readNonNegNum('ftmInput', 4);
+    const fta = readNonNegNum('ftaInput', 5);
+    const trb = readNonNegNum('trbInput', 12);
+    const ast = readNonNegNum('astInput', 3);
+    const stl = readNonNegNum('stlInput', 1);
+    const blk = readNonNegNum('blkInput', 2);
+    const tov = readNonNegNum('tovInput', 2);
+    let min = readNonNegNum('minInput', 32);
+    if (min <= 0) {
+      min = 1;
+      document.getElementById('minInput').value = 1;
+    }
+
+    const missedFg = Math.max(0, fga - fgm);
+    const missedFt = Math.max(0, fta - ftm);
+
+    // Công thức PER đơn giản hóa:
+    // PER = (Đóng góp tích cực - Đóng góp tiêu cực) / Số phút * 15
+    const posContrib = pts + (trb * 0.85) + ast + (stl * 1.5) + blk + (fgm * 0.5) + (ftm * 0.5);
+    const negContrib = tov + (missedFg * 0.5) + (missedFt * 0.25);
+    const per = ((posContrib - negContrib) / min) * 15;
+
+    const tier = classifyPerTier(per);
+    document.getElementById('perScoreDisplay').textContent = per.toFixed(2);
+    const badgeEl = document.getElementById('perTierBadge');
+    badgeEl.textContent = tier.label;
+    badgeEl.className = `inline-block rounded-full ${tier.badgeCls} px-6 py-2 text-xs sm:text-sm font-bold uppercase tracking-wider shadow-2xs`;
+    document.getElementById('perTierDesc').textContent = tier.desc;
+
+    // 6 thẻ chỉ số hiệu quả
+    const tsDenom = 2 * (fga + 0.44 * fta);
+    const tsPct = tsDenom > 0 ? (pts / tsDenom) * 100 : 0;
+    const fgPct = fga > 0 ? (fgm / fga) * 100 : 0;
+    const ftPct = fta > 0 ? (ftm / fta) * 100 : 0;
+    const astTovRatio = tov > 0 ? (ast / tov) : ast;
+    const simpleEff = (pts + trb + ast + stl + blk) - (missedFg + missedFt + tov);
+
+    document.getElementById('tsPercentVal').textContent = formatViPercent(tsPct);
+    document.getElementById('fgPercentVal').textContent = formatViPercent(fgPct);
+    document.getElementById('ftPercentVal').textContent = formatViPercent(ftPct);
+    document.getElementById('astTovVal').textContent = astTovRatio.toFixed(2);
+    document.getElementById('rawEffVal').textContent = `${Math.round(simpleEff)}`;
+    document.getElementById('minutesVal').textContent = min.toFixed(1);
+
+    // Điểm thang 0..100 cho Radar 5 trục
+    const per36Factor = 36 / min;
+    const pts36 = pts * per36Factor;
+    const trb36 = trb * per36Factor;
+    const ast36 = ast * per36Factor;
+    const def36 = (stl + blk) * per36Factor;
+
+    const radarScores = {
+      scoring:    Math.min(100, Math.round((pts36 / 35) * 100)),
+      rebounding: Math.min(100, Math.round((trb36 / 16) * 100)),
+      playmaking: Math.min(100, Math.round((ast36 / 12) * 100)),
+      defense:    Math.min(100, Math.round((def36 / 6) * 100)),
+      efficiency: Math.min(100, Math.round(tsPct * 1.4))
+    };
+
+    renderRadarSvg(radarScores);
+    renderBenchmarkBars(per);
+    renderPer36Grid({ pts36, trb36, ast36, stl36: stl * per36Factor, blk36: blk * per36Factor, tov36: tov * per36Factor });
+  }
+
+  function renderRadarSvg(scores) {
+    // 5 trục theo chiều kim đồng hồ bắt đầu từ trên: Scoring, Rebounding, Playmaking, Defense, Efficiency
+    const axes = [
+      { key: 'scoring',    label: 'Scoring',    val: scores.scoring },
+      { key: 'rebounding', label: 'Rebounding', val: scores.rebounding },
+      { key: 'playmaking', label: 'Playmaking', val: scores.playmaking },
+      { key: 'defense',    label: 'Defense',    val: scores.defense },
+      { key: 'efficiency', label: 'Efficiency', val: scores.efficiency }
+    ];
+
+    const cx = 175, cy = 145, maxR = 82;
+    const rings = [25, 50, 75, 100];
+
+    function ptFor(idx, ratio) {
+      const angle = -Math.PI / 2 + (idx * 2 * Math.PI) / 5;
+      const r = maxR * ratio;
+      return [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
+    }
+
+    const ringPolys = rings.map(pct => {
+      const ptsStr = axes.map((_, i) => ptFor(i, pct / 100).map(n => n.toFixed(1)).join(',')).join(' ');
+      return `<polygon points="${ptsStr}" fill="none" stroke="#e2e8f0" stroke-width="1" />`;
+    }).join('');
+
+    const spokesAndLabels = axes.map((ax, i) => {
+      const [ex, ey] = ptFor(i, 1);
+      const [lx, ly] = ptFor(i, 1.26);
+      const [vx, vy] = ptFor(i, 0.25);
+      return `
+        <line x1="${cx}" y1="${cy}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="#e2e8f0" stroke-width="1" />
+        <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="700" fill="#0f172a">${ax.label}</text>
+        ${i === 0 ? `<text x="${cx}" y="${(cy - maxR - 6).toFixed(1)}" text-anchor="middle" font-size="9" fill="#64748b">100</text>` : ''}
+      `;
+    }).join('');
+
+    const dataPts = axes.map((ax, i) => ptFor(i, Math.max(0.05, ax.val / 100)));
+    const polyPoints = dataPts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+    const dots = dataPts.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="#fdca1e" stroke="#9c6406" stroke-width="1.5" />`).join('');
+
+    document.getElementById('radarChartContainer').innerHTML = `
+      <svg viewBox="0 0 350 285" class="w-full max-w-xs h-auto overflow-visible">
+        ${ringPolys}
+        ${spokesAndLabels}
+        <polygon points="${polyPoints}" fill="rgba(253, 202, 30, 0.35)" stroke="#e8b008" stroke-width="2" />
+        ${dots}
+      </svg>
+    `;
+  }
+
+  function renderBenchmarkBars(playerPer) {
+    const maxScale = 35;
+    const rows = [
+      { label: 'This Player', value: Math.max(0, playerPer), barCls: 'bg-primary' },
+      { label: 'MVP Level',   value: 27.5,                   barCls: 'bg-purple-600' },
+      { label: 'All-Star',    value: 20.0,                   barCls: 'bg-sky-600' },
+      { label: 'Average',     value: 15.0,                   barCls: 'bg-amber-500' },
+      { label: 'Replacement', value: 11.0,                   barCls: 'bg-rose-500' }
+    ];
+
+    document.getElementById('benchmarkBarsContainer').innerHTML = rows.map(r => {
+      const pct = Math.min(100, (r.value / maxScale) * 100);
+      return `
+        <div class="grid grid-cols-12 items-center gap-2 text-xs">
+          <div class="col-span-4 font-bold text-slate-700 truncate">${r.label}</div>
+          <div class="col-span-8 flex items-center gap-2">
+            <div class="flex-1 h-4 rounded-full bg-slate-100 overflow-hidden">
+              <div class="h-full ${r.barCls} rounded-full transition-all duration-300" style="width: ${pct.toFixed(1)}%"></div>
+            </div>
+            <span class="font-mono font-bold text-slate-600 w-10 text-right">${r.value.toFixed(1)}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderPer36Grid(m36) {
+    const cards = [
+      { label: 'PTS', val: m36.pts36 },
+      { label: 'REB', val: m36.trb36 },
+      { label: 'AST', val: m36.ast36 },
+      { label: 'STL', val: m36.stl36 },
+      { label: 'BLK', val: m36.blk36 },
+      { label: 'TOV', val: m36.tov36 }
+    ];
+
+    document.getElementById('per36Grid').innerHTML = cards.map(c => `
+      <div class="rounded-2xl border border-amber-200 bg-primary-soft/50 p-4 text-center space-y-1">
+        <div class="font-mono text-2xl sm:text-3xl font-bold text-primary-ink">${c.val.toFixed(1)}</div>
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-500">${c.label}</div>
+      </div>
+    `).join('');
+  }
+
+  // Khởi tạo mặc định giống ảnh mẫu (PTS 20, FGM 9, FGA 14, FTM 4, FTA 5, TRB 12, AST 3, STL 1, BLK 2, TOV 2, MIN 32 -> PER 18.02)
+  calculatePer();
+</script>
+</body>
+</html>
